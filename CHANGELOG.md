@@ -4,6 +4,34 @@ Alle nennenswerten Änderungen an School Planner. Das Format orientiert sich an
 [Keep a Changelog](https://keepachangelog.com/de/), die Versionierung folgt
 [SemVer](https://semver.org/lang/de/).
 
+## [1.3.4] – 2026-12-11
+
+### Behoben
+- **HTTP 405 bei jedem DELETE.** In `appinfo/routes.php` stand jede Löschroute
+  zweimal unter demselben `name`. Nextcloud bildet daraus denselben internen
+  Routennamen, die zweite Eintragung überschreibt die erste – übrig blieb nur
+  die POST-Variante auf `…/delete`. Unter `/api/…/{id}` war damit nur noch PUT
+  bekannt. Betroffen waren Kurse, Links, Stunden, Elemente, Schüler:innen und
+  Gruppen sowie `exportData` (dort überschrieb POST die GET-Route). Die jeweils
+  zweite Route trägt nun ein `postfix`.
+  In der Weboberfläche fiel das nicht auf, weil `src/api.js` durchgehend
+  `POST …/delete` nutzt – externe Clients wie der Hub schicken dagegen `DELETE`.
+- **HTTP 500 bei langen Lehrerhinweisen.** `teacher_note` lag als `string(255)`
+  in der Datenbank; ab etwa 280 Zeichen lehnte die Datenbank den Wert ab.
+  Migration `Version000015` stellt `teacher_note` und `goal` auf `TEXT` um –
+  beides sind freie Textfelder ohne fachlichen Grund für eine Längengrenze.
+- **Zu lange Eingaben liefern jetzt eine klare Meldung** statt eines 500: Die
+  betroffenen Endpunkte antworten mit `400` und nennen Feld, Länge und Maximum.
+
+### Hinweise
+- Die Migration ändert nur Spaltentypen, es gehen keine Daten verloren.
+- Der Inhaltsvergleich des Markdown-Abgleichs kürzte `goal` und `teacherNote`
+  bislang auf 255 Zeichen, um die Datenbank nachzubilden. Das ist mit der
+  Umstellung auf `TEXT` entfallen – sonst hätten zwei lange Hinweise, die sich
+  erst ab Zeichen 256 unterscheiden, als gleich gegolten und eine echte
+  Änderung wäre verschluckt worden.
+
+
 ## [1.3.3] – 2026-10-06
 
 ### Geändert

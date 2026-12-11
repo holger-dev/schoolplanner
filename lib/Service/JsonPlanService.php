@@ -437,10 +437,15 @@ class JsonPlanService {
 			return false;                      // ohne Elemente kein Vergleich
 		}
 
+		// Gekuerzt wird nur, wo die Datenbank wirklich kuerzt (Titel, 255). Fuer
+		// goal und teacherNote waere das seit der Umstellung auf TEXT falsch:
+		// Zwei lange Hinweise, die sich erst ab Zeichen 256 unterscheiden,
+		// gaelten sonst als gleich – und eine echte Aenderung fiele unter den
+		// Tisch.
 		$head = static function (string $title, string $goal, string $description, string $reflection): array {
 			return [
 				'title' => mb_substr(trim($title) ?: 'Neue Stunde', 0, 255),
-				'goal' => mb_substr(trim($goal), 0, 255),
+				'goal' => trim($goal),
 				'description' => str_replace("\r\n", "\n", $description),
 				'reflection' => str_replace("\r\n", "\n", $reflection),
 			];
@@ -501,13 +506,13 @@ class JsonPlanService {
 			$a = [
 				'title' => mb_substr(trim((string)($stored['title'] ?? '')) ?: 'Element', 0, 255),
 				'description' => str_replace("\r\n", "\n", (string)($stored['description'] ?? '')),
-				'teacherNote' => mb_substr(trim((string)($stored['teacherNote'] ?? '')), 0, 255),
+				'teacherNote' => trim((string)($stored['teacherNote'] ?? '')),
 				'files' => $storedFiles,
 			];
 			$b = [
 				'title' => mb_substr(trim((string)($item['title'] ?? '')) ?: 'Element', 0, 255),
 				'description' => str_replace("\r\n", "\n", (string)($item['description'] ?? '')),
-				'teacherNote' => mb_substr(trim((string)($item['teacherNote'] ?? '')), 0, 255),
+				'teacherNote' => trim((string)($item['teacherNote'] ?? '')),
 				'files' => $incomingFiles,
 			];
 			if ($a !== $b) {

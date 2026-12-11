@@ -52,6 +52,7 @@ class ApiController extends Controller {
 	 */
 	public function createCourse(): DataResponse {
 		$payload = $this->getJsonBody();
+		if ($error = $this->tooLong($payload, ['name' => ['Der Kursname', 200]])) { return $error; }
 		return new DataResponse(
 			$this->plannerService->createCourse(
 				$this->getUserId(),
@@ -66,6 +67,7 @@ class ApiController extends Controller {
 	 */
 	public function updateCourse(int $courseId): DataResponse {
 		$payload = $this->getJsonBody();
+		if ($error = $this->tooLong($payload, ['name' => ['Der Kursname', 200]])) { return $error; }
 		return new DataResponse(
 			$this->plannerService->updateCourse(
 				$this->getUserId(),
@@ -99,8 +101,10 @@ class ApiController extends Controller {
 	 * @NoAdminRequired
 	 */
 	public function createCourseLink(int $courseId): DataResponse {
+		$payload = $this->getJsonBody();
+		if ($error = $this->tooLong($payload, ['label' => ['Die Bezeichnung', 255], 'url' => ['Die Adresse', 2000]])) { return $error; }
 		return new DataResponse(
-			$this->plannerService->createCourseLink($this->getUserId(), $courseId, $this->getJsonBody()),
+			$this->plannerService->createCourseLink($this->getUserId(), $courseId, $payload),
 			Http::STATUS_CREATED
 		);
 	}
@@ -109,8 +113,10 @@ class ApiController extends Controller {
 	 * @NoAdminRequired
 	 */
 	public function updateCourseLink(int $linkId): DataResponse {
+		$payload = $this->getJsonBody();
+		if ($error = $this->tooLong($payload, ['label' => ['Die Bezeichnung', 255], 'url' => ['Die Adresse', 2000]])) { return $error; }
 		return new DataResponse(
-			$this->plannerService->updateCourseLink($this->getUserId(), $linkId, $this->getJsonBody())
+			$this->plannerService->updateCourseLink($this->getUserId(), $linkId, $payload)
 		);
 	}
 
@@ -128,6 +134,7 @@ class ApiController extends Controller {
 	 */
 	public function createLesson(int $courseId): DataResponse {
 		$payload = $this->getJsonBody();
+		if ($error = $this->tooLong($payload, ['title' => ['Der Titel der Stunde', 255]])) { return $error; }
 		return new DataResponse(
 			$this->plannerService->createLesson($this->getUserId(), $courseId, $payload),
 			Http::STATUS_CREATED
@@ -170,8 +177,10 @@ class ApiController extends Controller {
 	 * @NoAdminRequired
 	 */
 	public function updateLesson(int $lessonId): DataResponse {
+		$payload = $this->getJsonBody();
+		if ($error = $this->tooLong($payload, ['title' => ['Der Titel der Stunde', 255]])) { return $error; }
 		return new DataResponse(
-			$this->plannerService->updateLesson($this->getUserId(), $lessonId, $this->getJsonBody())
+			$this->plannerService->updateLesson($this->getUserId(), $lessonId, $payload)
 		);
 	}
 
@@ -190,8 +199,10 @@ class ApiController extends Controller {
 	 * @NoAdminRequired
 	 */
 	public function createLessonItem(int $lessonId): DataResponse {
+		$payload = $this->getJsonBody();
+		if ($error = $this->tooLong($payload, ['title' => ['Der Titel des Elements', 255]])) { return $error; }
 		return new DataResponse(
-			$this->plannerService->createLessonItem($this->getUserId(), $lessonId, $this->getJsonBody()),
+			$this->plannerService->createLessonItem($this->getUserId(), $lessonId, $payload),
 			Http::STATUS_CREATED
 		);
 	}
@@ -201,6 +212,7 @@ class ApiController extends Controller {
 	 */
 	public function updateLessonItem(int $itemId): DataResponse {
 		$payload = $this->getJsonBody();
+		if ($error = $this->tooLong($payload, ['title' => ['Der Titel des Elements', 255]])) { return $error; }
 		$item = $this->plannerService->updateLessonItem($this->getUserId(), $itemId, $payload);
 		if ((bool)($payload['triggerPublish'] ?? false) === true) {
 			$userId = $this->getUserId();
@@ -262,8 +274,10 @@ class ApiController extends Controller {
 	 * @NoAdminRequired
 	 */
 	public function createStudent(int $courseId): DataResponse {
+		$payload = $this->getJsonBody();
+		if ($error = $this->tooLong($payload, ['name' => ['Der Name', 255]])) { return $error; }
 		return new DataResponse(
-			$this->studentService->createStudent($this->getUserId(), $courseId, $this->getJsonBody()),
+			$this->studentService->createStudent($this->getUserId(), $courseId, $payload),
 			Http::STATUS_CREATED
 		);
 	}
@@ -282,7 +296,9 @@ class ApiController extends Controller {
 	 * @NoAdminRequired
 	 */
 	public function updateStudent(int $studentId): DataResponse {
-		return new DataResponse($this->studentService->updateStudent($this->getUserId(), $studentId, $this->getJsonBody()));
+		$payload = $this->getJsonBody();
+		if ($error = $this->tooLong($payload, ['name' => ['Der Name', 255]])) { return $error; }
+		return new DataResponse($this->studentService->updateStudent($this->getUserId(), $studentId, $payload));
 	}
 
 	/**
@@ -296,8 +312,10 @@ class ApiController extends Controller {
 	 * @NoAdminRequired
 	 */
 	public function createStudentGroup(int $courseId): DataResponse {
+		$payload = $this->getJsonBody();
+		if ($error = $this->tooLong($payload, ['name' => ['Der Gruppenname', 255]])) { return $error; }
 		return new DataResponse(
-			$this->studentService->createGroup($this->getUserId(), $courseId, $this->getJsonBody()),
+			$this->studentService->createGroup($this->getUserId(), $courseId, $payload),
 			Http::STATUS_CREATED
 		);
 	}
@@ -306,7 +324,9 @@ class ApiController extends Controller {
 	 * @NoAdminRequired
 	 */
 	public function updateStudentGroup(int $groupId): DataResponse {
-		return new DataResponse($this->studentService->updateGroup($this->getUserId(), $groupId, $this->getJsonBody()));
+		$payload = $this->getJsonBody();
+		if ($error = $this->tooLong($payload, ['name' => ['Der Gruppenname', 255]])) { return $error; }
+		return new DataResponse($this->studentService->updateGroup($this->getUserId(), $groupId, $payload));
 	}
 
 	/**
@@ -482,6 +502,40 @@ class ApiController extends Controller {
 		} catch (\Throwable $exception) {
 			// Publishing is optional; ignore failures here.
 		}
+	}
+
+	/**
+	 * Prüft Eingaben gegen die Längen der Datenbankspalten.
+	 *
+	 * Ohne diese Prüfung lehnt die Datenbank den Wert ab und daraus wird ein
+	 * HTTP 500 – für die aufrufende Seite nicht von einem echten Serverfehler zu
+	 * unterscheiden. Freitextfelder (Beschreibung, Lehrerhinweis, Ziel, Fazit)
+	 * liegen als TEXT vor und brauchen keine Prüfung.
+	 *
+	 * @param array<string, mixed> $payload
+	 * @param array<string, array{0: string, 1: int}> $limits Feld => [Bezeichnung, Maximum]
+	 */
+	private function tooLong(array $payload, array $limits): ?DataResponse {
+		foreach ($limits as $field => [$label, $max]) {
+			if (!array_key_exists($field, $payload)) {
+				continue;
+			}
+			$length = mb_strlen(trim((string)$payload[$field]));
+			if ($length > $max) {
+				return new DataResponse([
+					'message' => sprintf(
+						'%s ist zu lang: %d Zeichen, erlaubt sind %d.',
+						$label,
+						$length,
+						$max
+					),
+					'field' => $field,
+					'max' => $max,
+				], Http::STATUS_BAD_REQUEST);
+			}
+		}
+
+		return null;
 	}
 
 	private function getUserId(): string {
